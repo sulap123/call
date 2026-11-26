@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Phone" />
+  <meta name="theme-color" content="#000000" />
+  <title>Phone</title>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    input, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+      color: #ffffff;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+    }
+
+    .app-container {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      padding-top: max(env(safe-area-inset-top), 12px);
+      padding-bottom: max(env(safe-area-inset-bottom), 6px);
+      background-color: #000000;
+    }
+
+    /* Display Area */
+    .display-area {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      align-items: center;
+      padding: 0 24px 12px 24px;
+      min-height: 110px;
+      position: relative;
+    }
+
+    .number-display {
+      width: 100%;
+      text-align: center;
+      font-size: 40px;
+      font-weight: 400;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      min-height: 50px;
+      line-height: 50px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: clip;
+      transition: font-size 0.12s ease;
+    }
+
+    .add-number-btn {
+      margin-top: 4px;
+      font-size: 16px;
+      font-weight: 400;
+      color: #0a84ff;
+      background: none;
+      border: none;
+      padding: 4px 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .add-number-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Keypad Grid */
+    .keypad-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 28px 14px 28px;
+      width: 100%;
+      max-width: 420px;
+      margin: 0 auto;
+    }
+
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px 22px;
+      justify-items: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .key-btn {
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background-color: #333333;
+      border: none;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.08s ease;
+      padding: 0;
+      position: relative;
+    }
+
+    .key-btn:active,
+    .key-btn.pressed {
+      background-color: #737373;
+      transition: background-color 0.02s ease;
+    }
+
+    .key-digit {
+      font-size: 35px;
+      font-weight: 400;
+      line-height: 1;
+      margin-top: 2px;
+    }
+
+    .key-digit.star {
+      font-size: 40px;
+      line-height: 1;
+      margin-top: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .key-digit.hash {
+      font-size: 33px;
+      line-height: 1;
+      margin-top: 0;
+    }
+
+    .key-letters {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+      margin-top: 4px;
+      color: #ffffff;
+      height: 12px;
+      line-height: 12px;
+    }
+
+    .key-letters.empty {
+      display: none;
+    }
+
+    .key-digit.digit-1 {
+      margin-top: 0;
+    }
+
+    .key-letters.plus {
+      font-size: 14px;
+      letter-spacing: 0;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    /* Action Row (Call & Delete) */
+    .action-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 15px 22px;
+      justify-items: center;
+      align-items: center;
+      width: 100%;
+      margin-top: 15px;
+    }
+
+    .call-btn {
+      grid-column: 2;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      background-color: #30d158;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.1s ease, transform 0.08s ease;
+    }
+
+    .call-btn:active,
+    .call-btn.pressed {
+      background-color: #248a3d;
+    }
+
+    .delete-btn {
+      grid-column: 3;
+      width: 60px;
+      height: 60px;
+      background: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+    }
+
+    .delete-btn.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .delete-btn:active {
+      opacity: 0.5;
+    }
+
+    /* Bottom Tab Bar */
+    .tab-bar {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      width: 100%;
+      height: 52px;
+      border-top: 0.5px solid rgba(255, 255, 255, 0.15);
+      background-color: rgba(18, 18, 18, 0.92);
+      padding-top: 4px;
+    }
+
+    .tab-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      height: 100%;
+      color: #8e8e93;
+      font-size: 10px;
+      font-weight: 500;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .tab-item.active {
+      color: #0a84ff;
+    }
+
+    .tab-item svg {
+      width: 24px;
+      height: 24px;
+    }
+
+    /* Calling Overlay */
+    .calling-overlay {
+      position: fixed;
+      inset: 0;
+      background: linear-gradient(180deg, #1c1c1e 0%, #000000 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: max(env(safe-area-inset-top), 56px) 24px max(env(safe-area-inset-bottom), 44px) 24px;
+      z-index: 50;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .calling-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .calling-header {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .calling-number {
+      font-size: 32px;
+      font-weight: 400;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .calling-status {
+      font-size: 17px;
+      color: #8e8e93;
+    }
+
+    .calling-controls {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px 28px;
+      max-width: 320px;
+      width: 100%;
+      justify-items: center;
+    }
+
+    .call-ctrl-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      color: #ffffff;
+      font-size: 12px;
+    }
+
+    .call-ctrl-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .end-call-btn {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background-color: #ff3b30;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    /* Secret Magician Panel */
+    .secret-modal {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      z-index: 100;
+      display: none;
+      flex-direction: column;
+      padding: max(env(safe-area-inset-top), 20px) 20px max(env(safe-area-inset-bottom), 20px) 20px;
+      overflow-y: auto;
+    }
+
+    .secret-modal.open {
+      display: flex;
+    }
+
+    .secret-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #2c2c2e;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+    }
+
+    .secret-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .secret-close {
+      background: #2c2c2e;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .secret-section {
+      background-color: #1c1c1e;
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .secret-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: #8e8e93;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .secret-input {
+      width: 100%;
+      background-color: #2c2c2e;
+      border: 1px solid #3a3a3c;
+      border-radius: 10px;
+      padding: 12px;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 500;
+      outline: none;
+    }
+
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 0;
+    }
+
+    .preset-btn {
+      background-color: #2c2c2e;
+      border: 1px solid #3a3a3c;
+      border-radius: 10px;
+      padding: 8px 6px;
+      color: #ffffff;
+      font-size: 12px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      border-color: #0a84ff;
+      background-color: rgba(10, 132, 255, 0.2);
+    }
+
+    .preset-btn small {
+      display: block;
+      color: #8e8e93;
+      font-size: 10px;
+      margin-top: 2px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .option-btn {
+      background-color: #2c2c2e;
+      border: 1px solid #3a3a3c;
+      border-radius: 10px;
+      padding: 10px;
+      color: #ffffff;
+      font-size: 13px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .option-btn.active {
+      border-color: #30d158;
+      background-color: rgba(48, 209, 88, 0.18);
+    }
+
+    .speed-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .speed-btn {
+      background-color: #2c2c2e;
+      border: 1px solid #3a3a3c;
+      border-radius: 10px;
+      padding: 9px 6px;
+      color: #ffffff;
+      font-size: 12px;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      border-color: #0a84ff;
+      background-color: rgba(10, 132, 255, 0.2);
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .slider-row input[type="range"] {
+      flex: 1;
+      accent-color: #0a84ff;
+    }
+
+    .slider-val {
+      font-size: 13px;
+      font-weight: 600;
+      color: #0a84ff;
+      min-width: 72px;
+      text-align: right;
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 0.5px solid #2c2c2e;
+      font-size: 14px;
+    }
+
+    .toggle-row:last-child {
+      border-bottom: none;
+    }
+
+    .ready-btn {
+      width: 100%;
+      background-color: #30d158;
+      color: #000000;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      margin-top: 4px;
+      cursor: pointer;
+    }
+
+    .save-preset-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .save-slot-btn {
+      flex: 1;
+      background-color: #2c2c2e;
+      border: 1px solid #3a3a3c;
+      color: #0a84ff;
+      border-radius: 8px;
+      padding: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    /* Small screens adjustment */
+    @media (max-height: 700px) {
+      .key-btn, .call-btn {
+        width: 68px;
+        height: 68px;
+      }
+      .keypad-grid, .action-row {
+        gap: 11px 18px;
+      }
+      .number-display {
+        font-size: 34px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container" id="appContainer">
+    <!-- Display Area (No fake status bar / clock / signal) -->
+    <div class="display-area" id="displayArea">
+      <div class="number-display" id="numberDisplay"></div>
+      <button class="add-number-btn" id="addNumberBtn">Add Number</button>
+    </div>
+
+    <!-- Keypad Area -->
+    <div class="keypad-wrapper">
+      <div class="keypad-grid">
+        <button class="key-btn" data-key="1">
+          <span class="key-digit digit-1">1</span>
+          <span class="key-letters empty"></span>
+        </button>
+        <button class="key-btn" data-key="2">
+          <span class="key-digit">2</span>
+          <span class="key-letters">ABC</span>
+        </button>
+        <button class="key-btn" data-key="3">
+          <span class="key-digit">3</span>
+          <span class="key-letters">DEF</span>
+        </button>
+        <button class="key-btn" data-key="4">
+          <span class="key-digit">4</span>
+          <span class="key-letters">GHI</span>
+        </button>
+        <button class="key-btn" data-key="5">
+          <span class="key-digit">5</span>
+          <span class="key-letters">JKL</span>
+        </button>
+        <button class="key-btn" data-key="6">
+          <span class="key-digit">6</span>
+          <span class="key-letters">MNO</span>
+        </button>
+        <button class="key-btn" data-key="7">
+          <span class="key-digit">7</span>
+          <span class="key-letters">PQRS</span>
+        </button>
+        <button class="key-btn" data-key="8">
+          <span class="key-digit">8</span>
+          <span class="key-letters">TUV</span>
+        </button>
+        <button class="key-btn" data-key="9">
+          <span class="key-digit">9</span>
+          <span class="key-letters">WXYZ</span>
+        </button>
+        <button class="key-btn" data-key="*">
+          <span class="key-digit star">*</span>
+          <span class="key-letters empty"></span>
+        </button>
+        <button class="key-btn" data-key="0">
+          <span class="key-digit">0</span>
+          <span class="key-letters plus">+</span>
+        </button>
+        <button class="key-btn" data-key="#" id="hashKeyBtn">
+          <span class="key-digit hash">#</span>
+          <span class="key-letters empty"></span>
+        </button>
+      </div>
+
+      <div class="action-row">
+        <button class="call-btn" id="callBtn" aria-label="Call">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="#ffffff">
+            <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+          </svg>
+        </button>
+        <button class="delete-btn" id="deleteBtn" aria-label="Delete">
+          <svg width="26" height="20" viewBox="0 0 28 20" fill="none">
+            <path d="M9.5 1.5H24.5C25.6046 1.5 26.5 2.39543 26.5 3.5V16.5C26.5 17.6046 25.6046 18.5 24.5 18.5H9.5L2 10L9.5 1.5Z" fill="#3a3a3c"/>
+            <path d="M14 7L20 13M20 7L14 13" stroke="#ffffff" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bottom Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
+        </svg>
+        <span>Favorites</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm.5 5v5.25l4.5 2.67-.75 1.23L11 13V7h1.5z"/>
+        </svg>
+        <span>Recents</span>
+      </div>
+      <div class="tab-item">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z"/>
+        </svg>
+        <span>Contacts</span>
+      </div>
+      <div class="tab-item active">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <circle cx="6" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="5" r="2"/>
+          <circle cx="6" cy="10.5" r="2"/><circle cx="12" cy="10.5" r="2"/><circle cx="18" cy="10.5" r="2"/>
+          <circle cx="6" cy="16" r="2"/><circle cx="12" cy="16" r="2"/><circle cx="18" cy="16" r="2"/>
+          <circle cx="12" cy="21" r="2"/>
+        </svg>
+        <span>Keypad</span>
+      </div>
+      <div class="tab-item" id="voicemailTab">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="6.5" cy="12" r="4"/>
+          <circle cx="17.5" cy="12" r="4"/>
+          <line x1="6.5" y1="16" x2="17.5" y2="16"/>
+        </svg>
+        <span>Voicemail</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fake Calling Screen -->
+  <div class="calling-overlay" id="callingOverlay">
+    <div class="calling-header">
+      <div class="calling-number" id="callingNumberDisplay">0812-3456-7890</div>
+      <div class="calling-status" id="callingStatusText">calling mobile...</div>
+    </div>
+
+    <div class="calling-controls">
+      <div class="call-ctrl-item">
+        <div class="call-ctrl-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.91-3c-.49 0-.9.36-.98.85C16.52 14.2 14.47 16 12 16s-4.52-1.8-4.93-4.15a.998.998 0 00-.98-.85c-.61 0-1.09.54-1 1.14.49 3 2.89 5.35 5.91 5.78V20c0 .55.45 1 1 1s1-.45 1-1v-2.08c3.02-.43 5.42-2.78 5.91-5.78.1-.6-.39-1.14-1-1.14z"/></svg>
+        </div>
+        <span>mute</span>
+      </div>
+      <div class="call-ctrl-item">
+        <div class="call-ctrl-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><circle cx="6" cy="5" r="2"/><circle cx="12" cy="5" r="2"/><circle cx="18" cy="5" r="2"/><circle cx="6" cy="11" r="2"/><circle cx="12" cy="11" r="2"/><circle cx="18" cy="11" r="2"/><circle cx="6" cy="17" r="2"/><circle cx="12" cy="17" r="2"/><circle cx="18" cy="17" r="2"/></svg>
+        </div>
+        <span>keypad</span>
+      </div>
+      <div class="call-ctrl-item">
+        <div class="call-ctrl-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+        </div>
+        <span>audio</span>
+      </div>
+      <div class="call-ctrl-item">
+        <div class="call-ctrl-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        </div>
+        <span>add call</span>
+      </div>
+      <div class="call-ctrl-item">
+        <div class="call-ctrl-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>
+        </div>
+        <span>FaceTime</span>
+      </div>
+      <div class="call-ctrl-item">
+        <div class="call-ctrl-circle">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+        </div>
+        <span>contacts</span>
+      </div>
+    </div>
+
+    <button class="end-call-btn" id="endCallBtn" aria-label="End Call">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="#ffffff" style="transform: rotate(135deg);">
+        <path d="M6.62 10.79a15.053 15.053 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1C10.07 21 3 13.93 3 5a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.25 1.01l-2.2 2.2z"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Secret Magician Panel -->
+  <div class="secret-modal" id="secretModal">
+    <div class="secret-header">
+      <span class="secret-title">Pengaturan Sulap</span>
+      <button class="secret-close" id="closeSecretBtn">Tutup</button>
+    </div>
+
+    <div class="secret-section">
+      <label class="secret-label" for="targetPhoneInput">Nomor HP Target (Prediksi)</label>
+      <input type="tel" id="targetPhoneInput" class="secret-input" placeholder="081234567890" />
+
+      <div class="preset-grid">
+        <button class="preset-btn active" data-slot="0">
+          Preset 1
+          <small id="presetLabel0">081234567890</small>
+        </button>
+        <button class="preset-btn" data-slot="1">
+          Preset 2
+          <small id="presetLabel1">085712345678</small>
+        </button>
+        <button class="preset-btn" data-slot="2">
+          Preset 3
+          <small id="presetLabel2">081987654321</small>
+        </button>
+      </div>
+
+      <div class="save-preset-row">
+        <button class="save-slot-btn" data-save="0">Simpan ke P1</button>
+        <button class="save-slot-btn" data-save="1">Simpan ke P2</button>
+        <button class="save-slot-btn" data-save="2">Simpan ke P3</button>
+      </div>
+    </div>
+
+    <div class="secret-section">
+      <label class="secret-label">Mode Pemicu Pengetikan Otomatis</label>
+      <div class="option-grid" id="triggerOptions">
+        <button class="option-btn active" data-trigger="topTap">
+          <strong>Ketuk Area Atas</strong><br/>
+          <small style="color:#8e8e93;">Sentuh layar atas angka</small>
+        </button>
+        <button class="option-btn" data-trigger="timer">
+          <strong>Otomatis Timer</strong><br/>
+          <small style="color:#8e8e93;">Mulai setelah jeda</small>
+        </button>
+        <button class="option-btn" data-trigger="anyTap">
+          <strong>Sentuh Mana Saja</strong><br/>
+          <small style="color:#8e8e93;">1 sentuhan = 1 angka</small>
+        </button>
+        <button class="option-btn" data-trigger="tilt">
+          <strong>Deteksi Meja / Tilt</strong><br/>
+          <small style="color:#8e8e93;">Saat HP diletakkan/miring</small>
+        </button>
+      </div>
+
+      <div id="timerDelayBox" style="margin-top:12px; display:none;">
+        <label class="secret-label">Jeda Sebelum Mulai Mengetik</label>
+        <div class="slider-row">
+          <input type="range" id="timerDelaySlider" min="1" max="15" step="1" value="3" />
+          <span class="slider-val" id="timerDelayVal">3 detik</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="secret-section">
+      <label class="secret-label">Kecepatan Pengetikan Otomatis</label>
+      <div class="speed-grid" id="speedPresets">
+        <button class="speed-btn" data-speed="1100">Sangat Lambat<br/><small style="color:#8e8e93;">~1.1 dtk/digit</small></button>
+        <button class="speed-btn active" data-speed="700">Lambat Natural<br/><small style="color:#8e8e93;">~0.7 dtk/digit</small></button>
+        <button class="speed-btn" data-speed="450">Sedang<br/><small style="color:#8e8e93;">~0.45 dtk/digit</small></button>
+      </div>
+      <div class="slider-row">
+        <input type="range" id="typingSpeedSlider" min="300" max="1600" step="50" value="700" />
+        <span class="slider-val" id="typingSpeedVal">700 ms</span>
+      </div>
+    </div>
+
+    <div class="secret-section">
+      <label class="secret-label">Efek Realisme</label>
+      <div class="toggle-row">
+        <span>Suara Nada DTMF</span>
+        <input type="checkbox" id="soundToggle" checked />
+      </div>
+      <div class="toggle-row">
+        <span>Animasi Tombol Tertekan</span>
+        <input type="checkbox" id="visualPressToggle" checked />
+      </div>
+      <div class="toggle-row">
+        <span>Panggil Otomatis Setelah Selesai</span>
+        <input type="checkbox" id="autoCallToggle" />
+      </div>
+    </div>
+
+    <button class="ready-btn" id="resetReadyBtn">Reset & Siapkan Pertunjukan</button>
+  </div>
+
+  <script>
+    // State & Storage
+    const defaultState = {
+      targetNumber: '081234567890',
+      presets: ['081234567890', '085712345678', '081987654321'],
+      activeSlot: 0,
+      triggerMode: 'topTap', // topTap | timer | anyTap | tilt
+      timerDelaySec: 3,
+      typingSpeedMs: 700,
+      soundEnabled: true,
+      visualPressEnabled: true,
+      autoCall: false
+    };
+
+    let state = { ...defaultState };
+    try {
+      const saved = localStorage.getItem('magic_phone_state_v3');
+      if (saved) state = { ...defaultState, ...JSON.parse(saved) };
+    } catch (e) {}
+
+    function saveState() {
+      try {
+        localStorage.setItem('magic_phone_state_v3', JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // Runtime Variables
+    let currentInput = '';
+    let isAutoTyping = false;
+    let isArmed = true;
+    let autoTypeIndex = 0;
+    let autoTypeTimeout = null;
+    let startDelayTimeout = null;
+    let audioCtx = null;
+    let callTimerInterval = null;
+
+    // DOM Elements
+    const numberDisplay = document.getElementById('numberDisplay');
+    const addNumberBtn = document.getElementById('addNumberBtn');
+    const deleteBtn = document.getElementById('deleteBtn');
+    const callBtn = document.getElementById('callBtn');
+    const displayArea = document.getElementById('displayArea');
+    const appContainer = document.getElementById('appContainer');
+    const callingOverlay = document.getElementById('callingOverlay');
+    const callingNumberDisplay = document.getElementById('callingNumberDisplay');
+    const callingStatusText = document.getElementById('callingStatusText');
+    const endCallBtn = document.getElementById('endCallBtn');
+
+    // Secret Panel Elements
+    const secretModal = document.getElementById('secretModal');
+    const closeSecretBtn = document.getElementById('closeSecretBtn');
+    const targetPhoneInput = document.getElementById('targetPhoneInput');
+    const typingSpeedSlider = document.getElementById('typingSpeedSlider');
+    const typingSpeedVal = document.getElementById('typingSpeedVal');
+    const timerDelaySlider = document.getElementById('timerDelaySlider');
+    const timerDelayVal = document.getElementById('timerDelayVal');
+    const timerDelayBox = document.getElementById('timerDelayBox');
+    const soundToggle = document.getElementById('soundToggle');
+    const visualPressToggle = document.getElementById('visualPressToggle');
+    const autoCallToggle = document.getElementById('autoCallToggle');
+    const resetReadyBtn = document.getElementById('resetReadyBtn');
+
+    // DTMF Audio Synthesizer
+    const dtmfFreqs = {
+      '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
+      '4': [770, 1209], '5': [770, 1336], '6': [770, 1477],
+      '7': [852, 1209], '8': [852, 1336], '9': [852, 1477],
+      '*': [941, 1209], '0': [941, 1336], '#': [941, 1477]
+    };
+
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume();
+      }
+    }
+
+    function playDTMF(digit) {
+      if (!state.soundEnabled) return;
+      initAudio();
+      if (!audioCtx || !dtmfFreqs[digit]) return;
+
+      const [f1, f2] = dtmfFreqs[digit];
+      const now = audioCtx.currentTime;
+      const osc1 = audioCtx.createOscillator();
+      const osc2 = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      osc1.type = 'sine';
+      osc2.type = 'sine';
+      osc1.frequency.setValueAtTime(f1, now);
+      osc2.frequency.setValueAtTime(f2, now);
+
+      gain.gain.setValueAtTime(0.08, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+      osc1.connect(gain);
+      osc2.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc1.start(now);
+      osc2.start(now);
+      osc1.stop(now + 0.15);
+      osc2.stop(now + 0.15);
+    }
+
+    // Format Phone Number (Indonesian / International natural grouping)
+    function formatPhoneNumber(raw) {
+      const digits = raw.replace(/[^0-9+*#]/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('+62')) {
+        const rest = digits.slice(3);
+        if (rest.length <= 3) return '+62 ' + rest;
+        if (rest.length <= 7) return '+62 ' + rest.slice(0, 3) + '-' + rest.slice(3);
+        return '+62 ' + rest.slice(0, 3) + '-' + rest.slice(3, 7) + '-' + rest.slice(7);
+      }
+      if (digits.startsWith('08') || digits.startsWith('0')) {
+        if (digits.length <= 4) return digits;
+        if (digits.length <= 8) return digits.slice(0, 4) + '-' + digits.slice(4);
+        return digits.slice(0, 4) + '-' + digits.slice(4, 8) + '-' + digits.slice(8);
+      }
+      return digits;
+    }
+
+    function updateDisplay() {
+      const formatted = formatPhoneNumber(currentInput);
+      numberDisplay.textContent = formatted;
+
+      // Dynamic font scaling for long numbers
+      const len = formatted.length;
+      if (len > 16) numberDisplay.style.fontSize = '28px';
+      else if (len > 13) numberDisplay.style.fontSize = '33px';
+      else numberDisplay.style.fontSize = '40px';
+
+      if (currentInput.length > 0) {
+        addNumberBtn.classList.add('visible');
+        deleteBtn.classList.add('visible');
+      } else {
+        addNumberBtn.classList.remove('visible');
+        deleteBtn.classList.remove('visible');
+      }
+    }
+
+    function pressVisualKey(digit) {
+      if (!state.visualPressEnabled) return;
+      const btn = document.querySelector(`.key-btn[data-key="${digit}"]`);
+      if (!btn) return;
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 160);
+    }
+
+    function appendDigit(digit, isGhost = false) {
+      if (currentInput.length >= 18) return;
+      currentInput += digit;
+      playDTMF(digit);
+      if (isGhost) pressVisualKey(digit);
+      updateDisplay();
+    }
+
+    // Manual Keypad Interaction
+    document.querySelectorAll('.key-btn').forEach(btn => {
+      btn.addEventListener('pointerdown', (e) => {
+        initAudio();
+        if (state.triggerMode === 'anyTap' && isArmed) {
+          e.preventDefault();
+          stepSingleGhostDigit();
+          return;
+        }
+        const key = btn.getAttribute('data-key');
+        appendDigit(key, false);
+      });
+    });
+
+    deleteBtn.addEventListener('pointerdown', () => {
+      if (currentInput.length > 0) {
+        currentInput = currentInput.slice(0, -1);
+        updateDisplay();
+      }
+    });
+
+    // Call Simulation
+    function startFakeCall() {
+      if (!currentInput) return;
+      callingNumberDisplay.textContent = formatPhoneNumber(currentInput);
+      callingStatusText.textContent = 'calling mobile...';
+      callingOverlay.classList.add('active');
+
+      let sec = 0;
+      clearInterval(callTimerInterval);
+      setTimeout(() => {
+        if (!callingOverlay.classList.contains('active')) return;
+        callTimerInterval = setInterval(() => {
+          sec++;
+          const m = String(Math.floor(sec / 60)).padStart(2, '0');
+          const s = String(sec % 60).padStart(2, '0');
+          callingStatusText.textContent = `${m}:${s}`;
+        }, 1000);
+      }, 2800);
+    }
+
+    callBtn.addEventListener('click', startFakeCall);
+
+    endCallBtn.addEventListener('click', () => {
+      callingOverlay.classList.remove('active');
+      clearInterval(callTimerInterval);
+    });
+
+    // Ghost Typing Engine (Slower, natural human rhythm)
+    function clearAllTimers() {
+      clearTimeout(autoTypeTimeout);
+      clearTimeout(startDelayTimeout);
+      isAutoTyping = false;
+    }
+
+    function getCleanTarget() {
+      return (state.targetNumber || '').replace(/[^0-9+*#]/g, '');
+    }
+
+    function stepSingleGhostDigit() {
+      const target = getCleanTarget();
+      if (!target || autoTypeIndex >= target.length) {
+        isArmed = false;
+        isAutoTyping = false;
+        return;
+      }
+      const ch = target[autoTypeIndex];
+      appendDigit(ch, true);
+      autoTypeIndex++;
+
+      if (autoTypeIndex >= target.length) {
+        isArmed = false;
+        isAutoTyping = false;
+        if (state.autoCall) {
+          setTimeout(startFakeCall, 900);
+        }
+      }
+    }
+
+    function startGhostSequence() {
+      if (isAutoTyping || !isArmed) return;
+      const target = getCleanTarget();
+      if (!target) return;
+
+      isAutoTyping = true;
+
+      function typeNext() {
+        if (!isAutoTyping || autoTypeIndex >= target.length) {
+          isAutoTyping = false;
+          isArmed = false;
+          if (state.autoCall && autoTypeIndex >= target.length) {
+            setTimeout(startFakeCall, 900);
+          }
+          return;
+        }
+
+        const ch = target[autoTypeIndex];
+        appendDigit(ch, true);
+        autoTypeIndex++;
+
+        if (autoTypeIndex < target.length) {
+          // Natural human variation (±25%) + subtle pause after block boundaries (4th & 8th digit)
+          const base = Number(state.typingSpeedMs) || 700;
+          const jitter = base * (0.78 + Math.random() * 0.44);
+          const blockPause = (autoTypeIndex === 4 || autoTypeIndex === 8) ? base * 0.45 : 0;
+          autoTypeTimeout = setTimeout(typeNext, Math.round(jitter + blockPause));
+        } else {
+          isAutoTyping = false;
+          isArmed = false;
+          if (state.autoCall) {
+            setTimeout(startFakeCall, 900);
+          }
+        }
+      }
+
+      typeNext();
+    }
+
+    // Trigger Handlers
+    displayArea.addEventListener('pointerdown', () => {
+      initAudio();
+      if (!isArmed) return;
+      if (state.triggerMode === 'topTap') {
+        startGhostSequence();
+      } else if (state.triggerMode === 'anyTap') {
+        stepSingleGhostDigit();
+      }
+    });
+
+    appContainer.addEventListener('pointerdown', (e) => {
+      if (secretModal.classList.contains('open')) return;
+      initAudio();
+      if (state.triggerMode === 'anyTap' && isArmed) {
+        // Handled cleanly without double-firing on keypad/display
+        if (!e.target.closest('.key-btn') && !e.target.closest('#displayArea')) {
+          stepSingleGhostDigit();
+        }
+      }
+    });
+
+    // Tilt / Table Placement Trigger
+    window.addEventListener('deviceorientation', (e) => {
+      if (!isArmed || isAutoTyping || state.triggerMode !== 'tilt') return;
+      if (e.beta !== null && e.gamma !== null) {
+        // Trigger when placed flat on table or tilted notably
+        const isFlat = Math.abs(e.beta) < 8 && Math.abs(e.gamma) < 8;
+        const isTilted = Math.abs(e.gamma) > 38;
+        if (isFlat || isTilted) {
+          startGhostSequence();
+        }
+      }
+    });
+
+    function armRoutine() {
+      clearAllTimers();
+      currentInput = '';
+      autoTypeIndex = 0;
+      isArmed = true;
+      updateDisplay();
+
+      if (state.triggerMode === 'timer') {
+        startDelayTimeout = setTimeout(() => {
+          if (isArmed) startGhostSequence();
+        }, (state.timerDelaySec || 3) * 1000);
+      }
+    }
+
+    // Secret Long Press (1.5s on Voicemail or #)
+    function bindLongPress(el) {
+      let holdTimer = null;
+      const startHold = () => {
+        holdTimer = setTimeout(() => {
+          openSecretPanel();
+        }, 1400);
+      };
+      const cancelHold = () => {
+        clearTimeout(holdTimer);
+      };
+      el.addEventListener('pointerdown', startHold);
+      el.addEventListener('pointerup', cancelHold);
+      el.addEventListener('pointerleave', cancelHold);
+      el.addEventListener('pointercancel', cancelHold);
+    }
+
+    bindLongPress(document.getElementById('voicemailTab'));
+    bindLongPress(document.getElementById('hashKeyBtn'));
+
+    // Secret Panel UI Sync
+    function openSecretPanel() {
+      clearAllTimers();
+      targetPhoneInput.value = state.targetNumber;
+      typingSpeedSlider.value = state.typingSpeedMs;
+      typingSpeedVal.textContent = `${state.typingSpeedMs} ms`;
+      timerDelaySlider.value = state.timerDelaySec;
+      timerDelayVal.textContent = `${state.timerDelaySec} detik`;
+      soundToggle.checked = state.soundEnabled;
+      visualPressToggle.checked = state.visualPressEnabled;
+      autoCallToggle.checked = state.autoCall;
+
+      state.presets.forEach((p, idx) => {
+        document.getElementById(`presetLabel${idx}`).textContent = p || '-';
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.slot) === state.activeSlot);
+      });
+
+      document.querySelectorAll('#triggerOptions .option-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.trigger === state.triggerMode);
+      });
+
+      document.querySelectorAll('#speedPresets .speed-btn').forEach(btn => {
+        btn.classList.toggle('active', Number(btn.dataset.speed) === Number(state.typingSpeedMs));
+      });
+
+      timerDelayBox.style.display = state.triggerMode === 'timer' ? 'block' : 'none';
+      secretModal.classList.add('open');
+    }
+
+    closeSecretBtn.addEventListener('click', () => {
+      state.targetNumber = targetPhoneInput.value.trim() || state.targetNumber;
+      saveState();
+      secretModal.classList.remove('open');
+    });
+
+    targetPhoneInput.addEventListener('input', () => {
+      state.targetNumber = targetPhoneInput.value.trim();
+      saveState();
+    });
+
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const slot = Number(btn.dataset.slot);
+        state.activeSlot = slot;
+        state.targetNumber = state.presets[slot];
+        targetPhoneInput.value = state.targetNumber;
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        saveState();
+      });
+    });
+
+    document.querySelectorAll('.save-slot-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const slot = Number(btn.dataset.save);
+        const val = targetPhoneInput.value.trim();
+        if (!val) return;
+        state.presets[slot] = val;
+        state.activeSlot = slot;
+        state.targetNumber = val;
+        document.getElementById(`presetLabel${slot}`).textContent = val;
+        document.querySelectorAll('.preset-btn').forEach(b => {
+          b.classList.toggle('active', Number(b.dataset.slot) === slot);
+        });
+        saveState();
+      });
+    });
+
+    document.querySelectorAll('#triggerOptions .option-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.triggerMode = btn.dataset.trigger;
+        document.querySelectorAll('#triggerOptions .option-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        timerDelayBox.style.display = state.triggerMode === 'timer' ? 'block' : 'none';
+        saveState();
+      });
+    });
+
+    timerDelaySlider.addEventListener('input', () => {
+      state.timerDelaySec = Number(timerDelaySlider.value);
+      timerDelayVal.textContent = `${state.timerDelaySec} detik`;
+      saveState();
+    });
+
+    document.querySelectorAll('#speedPresets .speed-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const spd = Number(btn.dataset.speed);
+        state.typingSpeedMs = spd;
+        typingSpeedSlider.value = spd;
+        typingSpeedVal.textContent = `${spd} ms`;
+        document.querySelectorAll('#speedPresets .speed-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        saveState();
+      });
+    });
+
+    typingSpeedSlider.addEventListener('input', () => {
+      const spd = Number(typingSpeedSlider.value);
+      state.typingSpeedMs = spd;
+      typingSpeedVal.textContent = `${spd} ms`;
+      document.querySelectorAll('#speedPresets .speed-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.speed) === spd);
+      });
+      saveState();
+    });
+
+    soundToggle.addEventListener('change', () => {
+      state.soundEnabled = soundToggle.checked;
+      saveState();
+    });
+
+    visualPressToggle.addEventListener('change', () => {
+      state.visualPressEnabled = visualPressToggle.checked;
+      saveState();
+    });
+
+    autoCallToggle.addEventListener('change', () => {
+      state.autoCall = autoCallToggle.checked;
+      saveState();
+    });
+
+    resetReadyBtn.addEventListener('click', () => {
+      state.targetNumber = targetPhoneInput.value.trim() || state.targetNumber;
+      saveState();
+      if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission().catch(() => {});
+      }
+      secretModal.classList.remove('open');
+      armRoutine();
+    });
+
+    // Initialize on load
+    armRoutine();
+  </script>
+</body>
+</html>
